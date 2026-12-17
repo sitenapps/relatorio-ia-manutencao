@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retorno do Claude na manutenção</title>
+<meta name="claude:search" content="Relatório interativo que justifica um assento do Claude para uma equipe de manutenção industrial. Lista 16 entregas com datas, tempo medido com IA e tempo estimado sem IA, próximas possibilidades e uma calculadora de economia e retorno. Visual de painel gerencial em verde petróleo.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* layout: intro + números, tabela expansível, futuro selecionável, calculadora, método */
+:root{color-scheme:light;--bg:#ffffff;--card:#f6f9f8;--ink:#14211f;--mut:#566663;--line:#dae3e1;--acc:#0b6b5f;--warn:#9a5b00;
+--fd:'Archivo',system-ui,sans-serif;--fb:'Source Sans 3',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--fb)}
+main{max-width:1020px;margin:auto;padding:36px 18px 70px;display:flex;flex-direction:column;gap:42px}
+h1,h2{font-family:var(--fd);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.6vw,44px);font-weight:800}
+h2{font-size:23px;font-weight:700;margin-bottom:6px}
+p{margin:0;max-width:70ch}
+.sub{color:var(--mut);margin-bottom:16px}
+header{display:flex;flex-direction:column;gap:16px;border-top:6px solid var(--acc);padding-top:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.kpi{background:var(--card);padding:16px}
+.kpi b{display:block;font:800 30px/1.1 var(--fd);color:var(--acc);font-variant-numeric:tabular-nums}
+.kpi span{font-size:15px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{font:600 15px var(--fb);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px}
+summary{list-style:none;cursor:pointer;padding:13px 15px;display:grid;grid-template-columns:1fr 250px;gap:6px 18px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.t{font-weight:600}
+.m{font-size:14px;color:var(--mut)}
+.st{color:var(--warn);font-weight:600}
+.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--acc);min-width:4px}
+.nums{font-size:14px;font-variant-numeric:tabular-nums}
+.body{border-top:1px solid var(--line);padding:14px 15px;display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;font-size:16px}
+.body h4{margin:0 0 3px;font:700 14px var(--fd);color:var(--acc)}
+.body ul{margin:0;padding-left:18px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font:700 13px var(--fd);color:var(--mut)}
+td.n,th.n{text-align:right}
+tfoot td{font-weight:600;border-bottom:0}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.calc label{display:flex;flex-direction:column;gap:6px;font-weight:600;margin-bottom:16px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.out{display:flex;flex-direction:column;gap:14px}
+.out b{display:block;font:800 28px/1.1 var(--fd);color:var(--acc);font-variant-numeric:tabular-nums}
+.out span{font-size:15px;color:var(--mut)}
+.fut{display:flex;flex-direction:column;gap:8px}
+.fut label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px;cursor:pointer}
+.fut input{margin-top:6px;accent-color:var(--acc);width:17px;height:17px;flex:none}
+.fut .h{margin-left:auto;white-space:nowrap;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums}
+.note{border-left:4px solid var(--acc);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:8px}
+.quote{background:var(--acc);color:#fff;border-radius:10px;padding:22px 24px;font:700 clamp(20px,2.6vw,27px)/1.25 var(--fd);text-wrap:balance}
+.lead{font:700 clamp(19px,2.2vw,23px)/1.3 var(--fd);color:var(--acc);max-width:52ch}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tools input{font:16px var(--fb);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 15px;flex:1;min-width:220px}
+th button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:8px;padding:14px 16px}
+.box h3{margin:0 0 6px;font:700 17px var(--fd)}
+.box ul{margin:0;padding-left:18px;font-size:16px}
+.box small{color:var(--mut)}
+@media (max-width:680px){summary,.body,.calc{grid-template-columns:1fr}}
+@media print{button,.chips{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Manutenção com IA: o que já entregamos em 8 semanas e para onde podemos ir</h1>
+<p class="lead">O que levaria quase dois meses de trabalho de uma pessoa foi feito em cerca de três dias úteis.</p>
+<p>Entre <strong>20 de outubro e 17 de dezembro de 2026</strong> usei o Claude, de forma integrada às nossas planilhas, ao Drive, ao Protheus e ao Looker, para construir dashboards, automatizar relatórios, planejar a parada anual do Secador 01 e preparar material para a gerência. Até aqui isso rodou <strong>na minha conta pessoal</strong>. O pedido é que a empresa assuma o meu assento, para esse trabalho continuar, crescer e ficar dentro de uma conta corporativa.</p>
+</header>
+
+<section class="kpis">
+<div class="kpi"><b>23</b><span>entregas em 8 semanas (16 com tempo medido)</span></div>
+<div class="kpi"><b id="kCom"></b><span>de trabalho com o Claude (medido)</span></div>
+<div class="kpi"><b id="kSem"></b><span>estimadas para fazer o mesmo sem IA</span></div>
+<div class="kpi"><b id="kSalvo"></b><span>poupadas (<span id="kPct"></span> do tempo)</span></div>
+<div class="kpi"><b id="kRs"></b><span>em mão de obra equivalente</span></div>
+</section>
+
+<section>
+<h2>O que já foi criado, em detalhe</h2>
+<p class="sub">Clique em um item para ver o que foi feito, o recurso otimizado e o que pode nascer dele.</p>
+<div class="chips" id="chips"></div>
+<div class="list" id="list"></div>
+</section>
+
+<section>
+<h2>Tabela interativa</h2>
+<p class="sub">Busque por assunto ou clique no título de uma coluna para ordenar. Datas e tempo com IA vêm do registro das sessões. O tempo sem IA é estimativa.</p>
+<div class="tools"><input id="busca" type="search" placeholder="Buscar: parada, dashboard, S.S. ..." aria-label="Buscar na tabela"></div>
+<div class="tw"><table>
+<thead><tr><th><button data-s="0">Tópico ↕</button></th><th><button data-s="2">Início ↕</button></th><th><button data-s="3">Fim ↕</button></th><th class="n"><button data-s="4">Sem IA (estimado) ↕</button></th><th class="n"><button data-s="5">Com Claude (real) ↕</button></th><th class="n"><button data-s="6">Poupado ↕</button></th></tr></thead>
+<tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+</table></div>
+</section>
+
+<section>
+<h2>E esses números são por baixo</h2>
+<p class="sub">As entregas abaixo também foram feitas com o Claude, parte antes do período medido, parte em conversas que saíram do histórico. Estão documentadas, mas <strong>não entram em nenhuma soma de horas ou de reais deste relatório</strong>. Também ficam de fora dúvidas do dia a dia, e-mails e ajustes rápidos.</p>
+<div class="grid">
+<div class="box"><h3>Análise de paradas P-10, versão original</h3><small>27 e 28/10</small><br>Excel com eventos de 2022 a 2026 e relatório em Word.</div>
+<div class="box"><h3>Desenho da automação das S.S.</h3><small>28/10</small><br>Base do relatório diário que hoje roda de ponta a ponta.</div>
+<div class="box"><h3>Revisão do POP de manutenção</h3><small>03/11</small><br>Revisão geral do POP_MNT-01-00.</div>
+<div class="box"><h3>Códigos de tarefas x tipos de serviço</h3><small>03/11</small><br>Comparativo entre dois cadastros para achar os códigos a criar.</div>
+<div class="box"><h3>Scripts das planilhas semanais</h3><small>04/11</small><br>Rotinas que dependiam de botão passaram para um menu.</div>
+<div class="box"><h3>Anexos semanais de lubrificação</h3><small>06/11</small><br>Geração das folhas de lubrificação, troca e coleta de óleo a partir do calendário.</div>
+<div class="box"><h3>Dashboard de retorno semanal de O.S.</h3><small>10 a 13/11</small><br>Importação das semanas, conferência e atualização de hora em hora.</div>
+</div>
+</section>
+<div class="quote">Cada hora que a ferramenta assume é uma hora que o PCM devolve para planejar, ir a campo e evitar a próxima parada.</div>
+<section>
+<h2>Quanto isso vale</h2>
+<p class="sub">Ajuste com os valores reais da empresa. Os valores iniciais são só ponto de partida.</p>
+<div class="calc">
+<div>
+<label><span>Custo da hora interna, com encargos: <output id="oHora"></output></span><input type="range" id="hora" min="30" max="200" step="5" value="60"></label>
+<label><span>Custo da hora de um desenvolvedor externo: <output id="oExt"></output></span><input type="range" id="ext" min="60" max="300" step="10" value="120"></label>
+<label><span>Custo mensal do assento (usar o da proposta): <output id="oSeat"></output></span><input type="range" id="seat" min="100" max="2000" step="50" value="700"></label>
+<label><span>Cenário da estimativa sem IA</span>
+<span class="chips" id="cen"><button type="button" data-f="0.5">Conservador (metade)</button><button type="button" data-f="1">Base</button><button type="button" data-f="1.5">Otimista (+50%)</button></span></label>
+</div>
+<div class="out">
+<div><b id="rFeito"></b><span>mão de obra interna poupada no que já foi feito</span></div>
+<div><b id="rExt"></b><span>investimento evitado se site, dashboards e sistema de preventivas fossem contratados fora</span></div>
+<div><b id="rMes"></b><span id="rMesL"></span></div>
+<div><b id="rAno"></b><span>economia líquida projetada em 12 meses, já descontado o assento</span></div>
+<div><b id="rPay"></b><span>horas poupadas por mês bastam para pagar o assento</span></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Para onde podemos ir</h2>
+<p class="lead">Hoje a gente descobre o problema no relatório. O próximo passo é o painel avisar antes.</p>
+<p class="sub"></p>
+<div class="grid">
+<div class="box"><h3>Dashboards de controle</h3><ul><li>Parada em tempo real na TV da oficina</li><li>Backlog e O.S. em aberto por equipe</li><li>Preventivas e preditivas vencidas</li><li>Lubrificação prevista x executada</li></ul></div>
+<div class="box"><h3>Dashboards de gestão</h3><ul><li>MTBF, MDT e disponibilidade em uma tela</li><li>Fechamento mensal pronto para a gerência</li><li>Aderência à programação semanal</li><li>Ranking de equipamentos críticos</li></ul></div>
+<div class="box"><h3>Otimização de custos</h3><ul><li>Orçado x realizado por centro de custo</li><li>Alerta antes de estourar o mês</li><li>Custo por equipamento e por veículo</li><li>Comparativo de fornecedores e terceiros</li></ul></div>
+<div class="box"><h3>Otimização de recursos</h3><ul><li>HH disponível x HH necessário por semana</li><li>Simulação de hora extra x contratação externa</li><li>Falhas recorrentes para priorizar equipe</li><li>Modelo único para as próximas paradas</li></ul></div>
+</div>
+</section>
+<div class="quote">O custo do assento é conhecido e fixo. O custo de continuar fazendo à mão se repete todo mês.</div>
+<section>
+<h2>Próximas otimizações</h2>
+<p class="sub">Todas partem de algo que já está construído. Marque as que interessam e a projeção se atualiza. As horas por mês são estimativas iniciais, a validar com a equipe.</p>
+<div class="fut" id="fut"></div>
+</section>
+
+<section class="note">
+<h2>Como os números foram calculados</h2>
+<p><strong>Tempo com o Claude:</strong> medido pelos horários das mensagens de cada sessão, somando o tempo em atividade e descartando pausas de 10 minutos ou mais. Não inclui conferências feitas fora da conversa.</p>
+<p><strong>Tempo sem IA:</strong> estimativa do próprio Claude para uma pessoa que conhece a manutenção, fazendo à mão e pesquisando o que não domina (Apps Script, HTML). Não foi cronometrado. Por isso existe o cenário conservador, que corta a estimativa pela metade.</p>
+<p><strong>Valor em reais:</strong> horas poupadas multiplicadas pelo custo da hora informado acima. É capacidade liberada da equipe, e não necessariamente redução de folha.</p>
+<p><strong>Status:</strong> alguns itens ainda estão em validação ou aguardando instalação, e estão marcados assim.</p>
+</section>
+</main>
+<script>
+const D=[
+["Planejamento da parada anual do Secador 01","Parada","14/12","16/12",60,183,"Em uso","Planilha de mecânica, elétrica e caldeiraria com Curvas S, dashboard, déficit de HH, dias de atraso, opções para recuperar prazo e PDF em um clique.","Cerca de 5.300 HH planejados em um único controle, 91 equipamentos só na elétrica.",["Alerta automático quando uma área se descolar da Curva S","Modelo padrão para todas as próximas paradas","Comparativo previsto x realizado para o pós-parada"],0],
+["Site de acompanhamento da parada","Parada","16/12","16/12",40,87,"No ar","Página web que mostra o andamento da parada lendo a planilha, com código de acesso, abrindo no celular.","Acompanhamento sem reunião de status e sem montar material. Sem custo de hospedagem.",["TV na oficina com o painel ao vivo","Mesmo site para RG e outras paradas","Apontamento de avanço pelo celular no campo"],1],
+["Estudo de paradas programadas e emergenciais 2022–2026","Gestão","12/11","16/11",40,152,"Entregue","Relatório, apresentação e gráficos sobre 5 anos de paradas de fábrica, incluindo duração e custo das anuais.","5 anos de histórico consolidados em material executivo.",["Atualização trimestral automática","Ranking de causas de parada emergencial","Base para o orçamento da próxima anual"],0],
+["Apresentação de indicadores para a gerência","Gestão","08/12","16/12",40,462,"Entregue","Apresentação anual de manutenção, com médias anuais, gráficos mensais e projeção de dezembro.","Horas de montagem e conferência de slide e planilha a cada fechamento.",["Fechamento mensal gerado em minutos","Resumo executivo automático dos desvios","Comparativo entre unidades"],0],
+["Relatório diário de S.S.","Automação","16/12","17/12",16,59,"Em uso","Fluxo de ponta a ponta: exporta do Protheus, cola na planilha, aponta inconformes e possíveis duplicadas e baixa o PDF do Looker.","Rotina que se repete todo dia útil. A pessoa só revisa e envia.",["Relatório semanal e mensal no mesmo fluxo","Ranking de equipamentos com mais S.S.","Mesmo modelo para O.S. e backlog"],0],
+["Otimização do sistema de preventivas, Inspeção Canoas","Automação","16/12","16/12",24,70,"Aguardando instalação","Revisão do sistema em Apps Script para ficar mais rápido, sem mudar layout nem banco de dados. Pacote com passo a passo.","Tempo de espera de inspetores no uso diário.",["Alerta de preventiva vencida","Tendência de temperatura por equipamento","Replicar para outras unidades"],1],
+["Dashboard da oficina de veículos","Dashboards","17/11","17/11",24,31,"Em validação","Painel de manutenção e combustível com filtros, gráficos interativos e separação frota própria x terceiros.","Desenvolvimento de um painel sob medida sem contratar.",["Custo por veículo e por km","Alerta de consumo fora do padrão","Comparativo de fornecedores"],1],
+["Dashboard de indicadores alternativo ao Looker","Dashboards","05/11","05/11",20,40,"Em teste","Protótipo de dashboard em HTML alimentado pela planilha de indicadores.","Alternativa própria de visualização, sem licença adicional.",["Painel único de MTBF, MDT e disponibilidade","Versão para TV da sala de manutenção"],1],
+["Base de custos de manutenção para dashboard","Dashboards","09/12","09/12",8,78,"Entregue","Cópia e padronização do cubo de custos de 2026 para alimentar o painel de gestão.","Mais de 450 linhas incorporadas e formatadas no padrão da base.",["Orçado x realizado por centro de custo","Alerta de estouro antes do fechamento"],0],
+["Dashboard de O.S. programadas","Dashboards","17/11","17/11",8,18,"Entregue","Ajustes no script do painel de O.S. e reescrita da rotina que preenche as colunas da base.","Menos espera a cada edição da planilha.",["Aderência à programação por equipe","E-mail semanal com o que não foi executado"],0],
+["Inspeção preditiva: baixas e levantamento","Planilhas","11/11","11/11",6,35,"Entregue","Preenchimento de status das semanas 31 a 45 e levantamento das O.S. em aberto das semanas 25 a 45.","21 semanas de programação revisadas em minutos.",["Cobrança automática de O.S. em aberto","Indicador semanal de cumprimento da preditiva"],0],
+["Atualização dos gráficos de indicadores","Planilhas","18/11","18/11",3,25,"Entregue","Entendimento de como os gráficos são alimentados e roteiro para virar a janela de 13 meses.","Trabalho que se repete todo mês passa a ter roteiro.",["Janela móvel por fórmula, sem ajuste manual"],0],
+["Automação de fórmulas em várias abas","Planilhas","16/11","16/11",6,20,"Em uso","Análise das fórmulas da coluna G e script que mantém as abas funcionando.","Menos erro de fórmula e menos retrabalho.",["Auditoria automática de fórmulas quebradas nas planilhas críticas"],0],
+["Proteção de planilha com aviso de edição","Planilhas","15/12","15/12",6,53,"Em uso","Filtro livre para todos, abas restritas aos editores e e-mail quando alguém de fora edita.","Menos risco de dado apagado por engano.",["Aplicar o mesmo padrão nas demais planilhas críticas","Backup automático diário"],0],
+["Atividades por especialidade","Planilhas","16/12","16/12",3,10,"Entregue","Atividades de mecânica, caldeiraria e elétrica reorganizadas por setor, com backup antes de mexer.","Três listas padronizadas em 10 minutos.",["Aba geral consolidada automaticamente"],0],
+["Instrução de trabalho: retorno de O.S. na Intraweb","Treinamento","12/11","12/11",8,10,"Entregue","Treinamento escrito no modelo da empresa, para os manutentores darem baixa nas próprias O.S.","Padronização e menos dúvida chegando ao PCM.",["Biblioteca de instruções de trabalho","Procedimentos por equipamento crítico"],0]];
+const F=[["Fechamento mensal de indicadores, com slides prontos",16,1],["Relatório diário de S.S. rodando todo dia útil",12,1],["Relatório semanal de backlog e O.S. em aberto",10,1],["Acompanhamento de custos: orçado x realizado com alerta",8,0],["Programação e cobrança da preditiva",8,0],["Planejamento das próximas paradas a partir do modelo do Secador 01",10,0],["Procedimentos e treinamentos técnicos",6,0],["Análise de falhas recorrentes para priorizar manutenção",8,0]];
+const $=i=>document.getElementById(i),R=n=>"R$ "+Math.round(n).toLocaleString("pt-BR"),H=n=>Math.round(n).toLocaleString("pt-BR")+" h";
+const M=m=>m<60?m+" min":Math.floor(m/60)+"h"+String(m%60).padStart(2,"0");
+let ord=null,dir=1,fac=1,cat="Todos",open=new Set,on=F.map(f=>!!f[2]);
+function lista(){
+$("list").innerHTML=D.map((d,i)=>{if(cat!="Todos"&&d[1]!=cat)return"";const s=d[4]*fac;return`<details data-i="${i}" ${open.has(i)?"open":""}><summary><div><div class="t">${d[0]}</div><div class="m">${d[1]} · ${d[2]==d[3]?d[2]:d[2]+" a "+d[3]} · <span class="${/Em v|Em t|Agua/.test(d[6])?"st":""}">${d[6]}</span></div></div><div class="nums"><strong>${H(s-d[5]/60)} poupadas</strong> · ${H(s)} → ${M(d[5])}<div class="bar"><i style="width:${Math.min(100,(s-d[5]/60)/.9)}%"></i></div></div></summary><div class="body"><div><h4>O que foi criado</h4>${d[7]}</div><div><h4>Recurso otimizado</h4>${d[8]}</div><div><h4>O que ainda pode nascer daqui</h4><ul>${d[9].map(x=>`<li>${x}</li>`).join("")}</ul></div><div><h4>Tempo</h4>Sem IA: cerca de ${H(s)}<br>Com o Claude: ${M(d[5])}</div></div></details>`}).join("");
+document.querySelectorAll("#list details").forEach(e=>e.ontoggle=()=>e.open?open.add(+e.dataset.i):open.delete(+e.dataset.i));}
+function calc(){
+const com=D.reduce((a,d)=>a+d[5],0),sem=D.reduce((a,d)=>a+d[4],0)*fac,sv=sem-com/60,h=+$("hora").value,e=+$("ext").value,c=+$("seat").value;
+$("kCom").textContent=H(com/60);$("kSem").textContent=H(sem);$("kSalvo").textContent=H(sv);$("kPct").textContent=Math.round(sv/sem*100)+"%";$("kRs").textContent=R(sv*h);
+$("oHora").textContent=R(h);$("oExt").textContent=R(e);$("oSeat").textContent=R(c);
+$("rFeito").textContent=R(sv*h);$("rExt").textContent=R(D.filter(d=>d[10]).reduce((a,d)=>a+d[4]*fac,0)*e);
+const fh=F.reduce((a,f,i)=>a+(on[i]?f[1]:0),0);
+$("rMes").textContent=R(fh*h)+" / mês";$("rMesL").textContent="com as otimizações marcadas ("+fh+" h por mês)";
+$("rAno").textContent=R((fh*h-c)*12);$("rPay").textContent=(c/h).toFixed(1).replace(".",",")+" h";
+$("tb").innerHTML=D.filter(d=>(d[0]+d[1]+d[7]).toLowerCase().includes($("busca").value.toLowerCase())).sort((a,b)=>{if(!ord)return 0;const k=x=>ord==6?x[4]*fac-x[5]/60:(ord==2||ord==3)?x[ord].split("/").reverse().join(""):x[ord];const p=k(a),q=k(b);return (p>q?1:p<q?-1:0)*dir}).map(d=>`<tr><td>${d[0]}</td><td>${d[2]}</td><td>${d[3]}</td><td class="n">${H(d[4]*fac)}</td><td class="n">${M(d[5])}</td><td class="n">${H(d[4]*fac-d[5]/60)}</td></tr>`).join("");
+$("tf").innerHTML=`<tr><td>Total</td><td>05/11</td><td>17/12</td><td class="n">${H(sem)}</td><td class="n">${M(com)}</td><td class="n">${H(sv)}</td></tr>`;
+document.querySelectorAll("#cen button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.f==fac));
+$("chips").innerHTML=["Todos",...new Set(D.map(d=>d[1]))].map(x=>`<button type="button" aria-pressed="${x==cat}">${x}</button>`).join("");
+lista();}
+function fut(){$("fut").innerHTML=F.map((f,i)=>`<label><input type="checkbox" id="f${i}" data-i="${i}" ${on[i]?"checked":""}><span>${f[0]}</span><span class="h">~${f[1]} h/mês</span></label>`).join("");}
+function start(s){if(s&&s.on){fac=s.fac;on=s.on;["hora","ext","seat"].forEach(k=>$(k).value=s[k]);}fut();calc();}
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){cat=b.textContent;calc();}};
+$("cen").onclick=e=>{const b=e.target.closest("button");if(b){e.preventDefault();fac=+b.dataset.f;calc();}};
+$("fut").onchange=e=>{on[e.target.dataset.i]=e.target.checked;calc();};
+["hora","ext","seat","busca"].forEach(k=>$(k).oninput=calc);
+document.querySelector("thead").onclick=e=>{const b=e.target.closest("button");if(b){const s=+b.dataset.s;dir=ord===s?-dir:1;ord=s;calc();}};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({fac,on,hora:$("hora").value,ext:$("ext").value,seat:$("seat").value}));
+hot?.ready?hot.ready(start):start();
+</script>
+</body>
+</html>
